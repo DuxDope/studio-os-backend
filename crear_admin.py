@@ -1,34 +1,30 @@
 from app.database import SessionLocal
 from app import models, auth
-import uuid
 
-def crear_usuario():
+def recuperar_admin():
     db = SessionLocal()
     try:
-        # Definimos tus credenciales
-        email_nuevo = "tattozooldyck@gmail.com"
-        password_plana = "admin123" # <--- Cambia esta clave si quieres
+        # Aquí pusimos el correo exacto que sale en tu captura
+        email_admin = "admintatto@gmail.com" 
+        nueva_password = "admin123" 
         
-        # Encriptamos la clave usando tu función de auth.py
-        password_encriptada = auth.obtener_hash_password(password_plana)
+        usuario = db.query(models.Usuario).filter(models.Usuario.email == email_admin).first()
         
-        nuevo_usuario = models.Usuario(
-            id=str(uuid.uuid4()),
-            email=email_nuevo,
-            nombre="Admin Super Trebol",
-            password_hashed=password_encriptada,
-            activo=True
-        )
-        
-        db.add(nuevo_usuario)
-        db.commit()
-        print(f"✅ Usuario creado con éxito!")
-        print(f"📧 Email: {email_nuevo}")
-        print(f"🔑 Password: {password_plana}")
+        if usuario:
+            password_encriptada = auth.obtener_hash_password(nueva_password)
+            usuario.password_hashed = password_encriptada
+            db.commit()
+            
+            print(f"✅ ¡Contraseña actualizada con éxito!")
+            print(f"📧 Email para entrar: {email_admin}")
+            print(f"🔑 Nueva Password: {nueva_password}")
+        else:
+            print(f"❌ No se encontró el correo en la base de datos.")
+            
     except Exception as e:
         print(f"❌ Error: {e}")
     finally:
         db.close()
 
 if __name__ == "__main__":
-    crear_usuario()
+    recuperar_admin()

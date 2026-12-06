@@ -105,3 +105,14 @@ class AbonoMovimiento(Base):
     fecha = Column(DateTime, default=datetime.utcnow)
 
     cliente = relationship("Cliente", back_populates="abono_movimientos")
+
+
+class ChatSesion(Base):
+    """Una conversación del chatbot; sirve para medir KPIs (conversaciones, conversión)."""
+    __tablename__ = "chat_sesiones"
+
+    id = Column(String, primary_key=True)
+    fecha_inicio = Column(DateTime, default=datetime.utcnow)
+    mensajes = Column(Integer, default=0, nullable=False)
+    cotizacion_creada = Column(Boolean, default=False, nullable=False)
+    cotizacion_id = Column(UUID(as_uuid=True), ForeignKey("cotizaciones.id"), nullable=True)
